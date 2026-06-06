@@ -443,6 +443,7 @@
   <!-- Navigation -->
   <div class="nav">
     <button class="nav-btn active" data-section="write">✍️ เขียน</button>
+    <button class="nav-btn" data-section="opportunity">💰 ทักษะรายได้</button>
     <button class="nav-btn" data-section="calendar">📅 ปฏิทิน</button>
     <button class="nav-btn" data-section="goals">🎯 เป้าหมาย</button>
     <button class="nav-btn" data-section="stats">📊 สถิติ</button>
@@ -519,6 +520,93 @@
     </div>
 
     <button class="btn btn-primary btn-full" id="save-entry">💾 บันทึกวันนี้</button>
+  </div>
+
+  <!-- Income Opportunity Section -->
+  <div class="section" id="section-opportunity">
+    <!-- Daily Reflection Question -->
+    <div class="card" style="border-color:rgba(201,162,39,.3)">
+      <div class="card-title">💡 คำถามสะท้อนความคิดวันนี้</div>
+      <div id="daily-question" style="font-size:15px;line-height:1.8;color:var(--text);margin-bottom:12px;padding:12px;background:var(--surface);border-radius:10px"></div>
+      <textarea id="opportunity-reflection" placeholder="เขียนคำตอบของคุณที่นี่..." rows="4"></textarea>
+      <button class="btn btn-secondary btn-full" id="save-reflection" style="margin-top:10px">💾 บันทึกคำตอบ</button>
+    </div>
+
+    <!-- Opportunity Log -->
+    <div class="card">
+      <div class="card-title">🔍 บันทึกโอกาสที่เห็นวันนี้</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px">ทุกครั้งที่เห็นปัญหา ให้ถามตัวเอง: "มีคนอื่นเจอปัญหานี้มั้ย? ถ้ามีคนแก้ให้ จะยอมจ่ายเงินมั้ย?"</p>
+      
+      <div id="opportunity-list"></div>
+      
+      <div style="margin-top:12px">
+        <label>ปัญหาที่เจอ</label>
+        <input type="text" id="opp-problem" placeholder="เช่น คนรอบข้างบ่นว่า...">
+        
+        <label style="margin-top:8px">โอกาสที่เห็น</label>
+        <input type="text" id="opp-opportunity" placeholder="เช่น ถ้ามีคนช่วยแก้...">
+        
+        <label style="margin-top:8px">ทักษะที่ใช้ได้</label>
+        <input type="text" id="opp-skill" placeholder="เช่น ทักษะเขียนโค้ด, ความรู้ BAAC">
+        
+        <button class="btn btn-secondary btn-full" id="add-opportunity" style="margin-top:10px">+ เพิ่มโอกาส</button>
+      </div>
+    </div>
+
+    <!-- Skill Tracker -->
+    <div class="card">
+      <div class="card-title">📈 ทักษะที่พัฒนาแล้ว</div>
+      <div id="skill-tracker"></div>
+      <div style="margin-top:12px">
+        <label>ทักษะใหม่ที่เรียนรู้วันนี้</label>
+        <input type="text" id="new-skill" placeholder="เช่น เรียนรู้การตลาดออนไลน์">
+        <button class="btn btn-secondary btn-full" id="add-skill" style="margin-top:8px">+ เพิ่มทักษะ</button>
+      </div>
+    </div>
+
+    <!-- Weekly Review -->
+    <div class="card">
+      <div class="card-title">🔄 ทบทวนสัปดาห์</div>
+      <div id="weekly-review">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:12px">ทุกวันอาทิตย์ ตอบคำถามเหล่านี้:</div>
+        <div style="margin-bottom:12px">
+          <label>สัปดาห์นี้เห็นโอกาสกี่ข้อ?</label>
+          <input type="number" id="review-opportunities" min="0" value="0" style="width:80px">
+        </div>
+        <div style="margin-bottom:12px">
+          <label>ลงมือทำอะไรบ้าง?</label>
+          <textarea id="review-actions" placeholder="สิ่งที่ลงมือทำ..." rows="3"></textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <label>สัปดาห์หน้าจะทำอะไร?</label>
+          <textarea id="review-next" placeholder="แผนสัปดาห์หน้า..." rows="3"></textarea>
+        </div>
+        <button class="btn btn-primary btn-full" id="save-review">💾 บันทึกทบทวนสัปดาห์</button>
+      </div>
+    </div>
+
+    <!-- Income Growth Stats -->
+    <div class="card">
+      <div class="card-title">📊 สถิติการเติบโต</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-opportunities">0</div>
+          <div class="stat-label">โอกาสที่เห็น</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-skills">0</div>
+          <div class="stat-label">ทักษะที่เรียนรู้</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-reflections">0</div>
+          <div class="stat-label">คำตอบสะท้อน</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-streak-opp">0</div>
+          <div class="stat-label">วันติดต่อกัน</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Calendar Section -->
@@ -673,6 +761,12 @@
           if (btn.dataset.section === 'calendar') renderCalendar();
           if (btn.dataset.section === 'stats') renderStats();
           if (btn.dataset.section === 'entries') renderEntries();
+          if (btn.dataset.section === 'opportunity') {
+            setDailyQuestion();
+            renderOpportunities();
+            renderSkills();
+            updateOpportunityStats();
+          }
         });
       });
     }
@@ -1111,6 +1205,220 @@
 
     // ===== Start =====
     init();
+
+    // ===== Income Opportunity Section =====
+    
+    // Daily reflection questions (rotates based on day)
+    const reflectionQuestions = [
+      "วันนี้เจอปัญหาอะไรบ้าง? มีปัญหาไหนที่คนอื่นก็น่าจะเจอมั้ย?",
+      "สิ่งที่เราทำง่ายๆ แต่คนอื่นทำไม่ได้คืออะไร?",
+      "ถ้าวันนี้ต้องหาเงินเพิ่ม 1,000 บาท เราจะทำอะไร?",
+      "คนรอบข้างบ่นเรื่องอะไรมากที่สุดสัปดาห์นี้?",
+      "มีอะไรที่เราเสียเวลาทำซ้ำๆ ที่น่าจะมีคนช่วยทำให้ได้มั้ย?",
+      "ความรู้เรื่องไหนที่เรามีมากกว่าคนทั่วไป?",
+      "ถ้าต้องสอนสิ่งที่รู้ให้คนอื่น จะสอนเรื่องอะไร?",
+      "วันนี้เห็นคนทำธุรกิจอะไรที่น่าสนใจบ้าง?",
+      "มีสินค้า/บริการอะไรที่เรา wished มีคนทำให้มั้ย?",
+      "ปัญหาที่เราแก้ได้ แต่คนอื่นมองไม่เห็นคืออะไร?",
+      "ถ้ามีเวลาว่าง 3 ชั่วโมง จะใช้ทำอะไรที่สร้างรายได้?",
+      "สิ่งที่เราชอบทำ สามารถเปลี่ยนเป็นเงินได้มั้ย?",
+      "คนรอบข้างถามเราบ่อยๆ เรื่องอะไร? นั่นอาจเป็นโอกาส",
+      "วันนี้เรียนรู้อะไรใหม่? สามารถสอนคนอื่นได้มั้ย?",
+      "มีปัญหาไหนที่เทคโนโลยีช่วยแก้ได้ แต่ยังไม่มีคนทำ?"
+    ];
+
+    // Load opportunity data
+    let opportunities = JSON.parse(localStorage.getItem('journal_opportunities') || '[]');
+    let skills = JSON.parse(localStorage.getItem('journal_skills') || '[]');
+    let reflections = JSON.parse(localStorage.getItem('journal_reflections') || '[]');
+    let weeklyReviews = JSON.parse(localStorage.getItem('journal_weekly_reviews') || '[]');
+
+    // Set daily question
+    function setDailyQuestion() {
+      const today = new Date();
+      const dayIndex = (today.getDate() + today.getMonth()) % reflectionQuestions.length;
+      document.getElementById('daily-question').textContent = reflectionQuestions[dayIndex];
+    }
+
+    // Save reflection
+    document.getElementById('save-reflection').addEventListener('click', () => {
+      const question = document.getElementById('daily-question').textContent;
+      const answer = document.getElementById('opportunity-reflection').value.trim();
+      
+      if (!answer) {
+        showToast('กรุณาเขียนคำตอบ', 'error');
+        return;
+      }
+
+      reflections.push({
+        id: Date.now().toString(),
+        date: new Date().toISOString().split('T')[0],
+        question,
+        answer
+      });
+
+      localStorage.setItem('journal_reflections', JSON.stringify(reflections));
+      document.getElementById('opportunity-reflection').value = '';
+      showToast('💾 บันทึกคำตอบแล้ว!');
+      updateOpportunityStats();
+    });
+
+    // Add opportunity
+    document.getElementById('add-opportunity').addEventListener('click', () => {
+      const problem = document.getElementById('opp-problem').value.trim();
+      const opportunity = document.getElementById('opp-opportunity').value.trim();
+      const skill = document.getElementById('opp-skill').value.trim();
+
+      if (!problem || !opportunity) {
+        showToast('กรุณากรอกปัญหาและโอกาส', 'error');
+        return;
+      }
+
+      opportunities.push({
+        id: Date.now().toString(),
+        date: new Date().toISOString().split('T')[0],
+        problem,
+        opportunity,
+        skill: skill || 'ทั่วไป'
+      });
+
+      localStorage.setItem('journal_opportunities', JSON.stringify(opportunities));
+      document.getElementById('opp-problem').value = '';
+      document.getElementById('opp-opportunity').value = '';
+      document.getElementById('opp-skill').value = '';
+      renderOpportunities();
+      updateOpportunityStats();
+      showToast('🔍 เพิ่มโอกาสแล้ว!');
+    });
+
+    // Add skill
+    document.getElementById('add-skill').addEventListener('click', () => {
+      const skillName = document.getElementById('new-skill').value.trim();
+
+      if (!skillName) {
+        showToast('กรุณากรอกทักษะ', 'error');
+        return;
+      }
+
+      skills.push({
+        id: Date.now().toString(),
+        date: new Date().toISOString().split('T')[0],
+        name: skillName
+      });
+
+      localStorage.setItem('journal_skills', JSON.stringify(skills));
+      document.getElementById('new-skill').value = '';
+      renderSkills();
+      updateOpportunityStats();
+      showToast('📈 เพิ่มทักษะแล้ว!');
+    });
+
+    // Save weekly review
+    document.getElementById('save-review').addEventListener('click', () => {
+      const oppCount = parseInt(document.getElementById('review-opportunities').value) || 0;
+      const actions = document.getElementById('review-actions').value.trim();
+      const nextWeek = document.getElementById('review-next').value.trim();
+
+      if (!actions && !nextWeek) {
+        showToast('กรุณาเขียนสิ่งที่ทำหรือแผนสัปดาห์หน้า', 'error');
+        return;
+      }
+
+      weeklyReviews.push({
+        id: Date.now().toString(),
+        date: new Date().toISOString().split('T')[0],
+        opportunitiesCount: oppCount,
+        actions,
+        nextWeek
+      });
+
+      localStorage.setItem('journal_weekly_reviews', JSON.stringify(weeklyReviews));
+      document.getElementById('review-opportunities').value = '0';
+      document.getElementById('review-actions').value = '';
+      document.getElementById('review-next').value = '';
+      showToast('🔄 บันทึกทบทวนสัปดาห์แล้ว!');
+    });
+
+    // Render opportunities
+    function renderOpportunities() {
+      const list = document.getElementById('opportunity-list');
+      const recent = opportunities.slice(-5).reverse();
+
+      if (recent.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--text2);font-size:13px;padding:20px">ยังไม่มีบันทึกโอกาส<br>เริ่มสังเกตปัญหา around ตัวคุณ!</div>';
+        return;
+      }
+
+      list.innerHTML = recent.map(opp => `
+        <div class="example-item" style="margin-bottom:8px">
+          <div style="font-size:11px;color:var(--text2)">${opp.date}</div>
+          <div style="font-size:13px;margin-top:4px"><strong>ปัญหา:</strong> ${escapeHtml(opp.problem)}</div>
+          <div style="font-size:13px"><strong>โอกาส:</strong> ${escapeHtml(opp.opportunity)}</div>
+          <div style="font-size:11px;color:var(--purple);margin-top:4px">🏷️ ${escapeHtml(opp.skill)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Render skills
+    function renderSkills() {
+      const tracker = document.getElementById('skill-tracker');
+      const recent = skills.slice(-10).reverse();
+
+      if (recent.length === 0) {
+        tracker.innerHTML = '<div style="text-align:center;color:var(--text2);font-size:13px;padding:20px">ยังไม่มีทักษะที่บันทึก<br>เริ่มเรียนรู้สิ่งใหม่วันนี้!</div>';
+        return;
+      }
+
+      // Group by skill name
+      const skillCounts = {};
+      skills.forEach(s => {
+        skillCounts[s.name] = (skillCounts[s.name] || 0) + 1;
+      });
+
+      const sorted = Object.entries(skillCounts).sort((a, b) => b[1] - a[1]);
+
+      tracker.innerHTML = sorted.map(([name, count]) => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--surface);border-radius:8px;margin-bottom:6px">
+          <span style="font-size:16px">📚</span>
+          <span style="flex:1;font-size:13px">${escapeHtml(name)}</span>
+          <span style="font-size:12px;color:var(--gold)">${count} ครั้ง</span>
+        </div>
+      `).join('');
+    }
+
+    // Update stats
+    function updateOpportunityStats() {
+      document.getElementById('stat-opportunities').textContent = opportunities.length;
+      document.getElementById('stat-skills').textContent = new Set(skills.map(s => s.name)).size;
+      document.getElementById('stat-reflections').textContent = reflections.length;
+
+      // Calculate streak
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const dateStr = d.toISOString().split('T')[0];
+        
+        const hasActivity = 
+          opportunities.some(o => o.date === dateStr) ||
+          reflections.some(r => r.date === dateStr) ||
+          skills.some(s => s.date === dateStr);
+        
+        if (hasActivity) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+      }
+      document.getElementById('stat-streak-opp').textContent = streak;
+    }
+
+    // Initialize opportunity section
+    setDailyQuestion();
+    renderOpportunities();
+    renderSkills();
+    updateOpportunityStats();
 
     // ===== Service Worker =====
     if ('serviceWorker' in navigator) {
