@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>📖 Personal Journal — บันทึกส่วนตัว</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#8b6cf6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #0a0a1a;
+      --surface: #12122a;
+      --card: #1a1a35;
+      --border: rgba(255,255,255,.08);
+      --text: #e8e8f0;
+      --text2: #8a8aaa;
+      --gold: #c9a227;
+      --purple: #8b6cf6;
+      --green: #4ade80;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --pink: #f472b6;
+      --radius: 14px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 0 0 80px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, rgba(139,108,246,.15), rgba(201,162,39,.1));
+      border-bottom: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+    }
+    .header h1 { font-size: 20px; color: var(--gold); }
+    .header-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      position: sticky;
+      top: 65px;
+      z-index: 99;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    .nav-btn.active {
+      background: rgba(139,108,246,.2);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    /* Sections */
+    .section { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+    .section.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Mood Selector */
+    .mood-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .mood-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 24px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mood-btn.selected {
+      border-color: var(--purple);
+      background: rgba(139,108,246,.2);
+      transform: scale(1.15);
+    }
+    .mood-label {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    /* Form Elements */
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color .2s;
+    }
+    textarea:focus, input:focus {
+      border-color: var(--purple);
+    }
+    textarea { min-height: 120px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), #6d4fe8);
+      color: white;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(139,108,246,.3); }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(248,113,113,.15);
+      border: 1px solid rgba(248,113,113,.3);
+      color: var(--red);
+    }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* Goal Cards */
+    .goal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .goal-title { font-size: 14px; font-weight: 600; }
+    .goal-percent { font-size: 14px; color: var(--gold); font-weight: 700; }
+    .progress-bar {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--gold));
+      border-radius: 3px;
+      transition: width .3s;
+    }
+    .goal-target {
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .cal-header {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text2);
+      padding: 4px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid transparent;
+    }
+    .cal-day:hover { border-color: var(--border); }
+    .cal-day.has-entry { border-color: var(--purple); background: rgba(139,108,246,.1); }
+    .cal-day.today { border-color: var(--gold); }
+    .cal-day .mood-dot {
+      font-size: 10px;
+      position: absolute;
+      bottom: 2px;
+    }
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .cal-nav-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    /* Stats */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    /* Mood Chart */
+    .mood-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 100px;
+      margin: 16px 0;
+      padding: 0 4px;
+    }
+    .mood-bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: height .3s;
+      position: relative;
+    }
+    .mood-bar-label {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--text2);
+    }
+
+    /* Entry List */
+    .entry-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .entry-item:hover { border-color: var(--purple); }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .entry-date { font-size: 12px; color: var(--text2); }
+    .entry-mood { font-size: 20px; }
+    .entry-preview {
+      font-size: 13px;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 16px;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    /* Tags */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .tag {
+      background: rgba(139,108,246,.15);
+      border: 1px solid rgba(139,108,246,.3);
+      color: var(--purple);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .tag.selected {
+      background: var(--purple);
+      color: white;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #000;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Empty State */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text2);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .mood-btn { width: 44px; height: 44px; font-size: 20px; }
+      .stat-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>📖 Personal Journal</h1>
+    <div class="header-sub">บันทึกส่วนตัว · อารมณ์ · เป้าหมายชีวิต</div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav">
+    <button class="nav-btn active" data-section="write">✍️ เขียน</button>
+    <button class="nav-btn" data-section="calendar">📅 ปฏิทิน</button>
+    <button class="nav-btn" data-section="goals">🎯 เป้าหมาย</button>
+    <button class="nav-btn" data-section="stats">📊 สถิติ</button>
+    <button class="nav-btn" data-section="entries">📋 บันทึก</button>
+  </div>
+
+  <!-- Write Section -->
+  <div class="section active" id="section-write">
+    <div class="card">
+      <div class="card-title">📅 วันที่</div>
+      <input type="date" id="entry-date">
+    </div>
+
+    <div class="card">
+      <div class="card-title">😊 อารมณ์วันนี้</div>
+      <div class="mood-grid">
+        <div>
+          <button class="mood-btn" data-mood="happy">😊</button>
+          <div class="mood-label">สุข</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="good">😌</button>
+          <div class="mood-label">ดี</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="neutral">😐</button>
+          <div class="mood-label">เฉย</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="sad">😢</button>
+          <div class="mood-label">เศร้า</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="angry">😤</button>
+          <div class="mood-label">โกรธ</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="tired">😴</button>
+          <div class="mood-label">เหนื่อย</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="excited">🤩</button>
+          <div class="mood-label">ตื่นเต้น</div>
+        </div>
+        <div>
+          <button class="mood-btn" data-mood="anxious">😰</button>
+          <div class="mood-label">กังวล</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💭 วันนี้เป็นยังไงบ้าง</div>
+      <textarea id="entry-content" placeholder="เล่าเรื่องราววันนี้ให้ตัวเองฟัง..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏷️ แท็ก</div>
+      <div class="tag-list" id="tag-list">
+        <span class="tag" data-tag="work">💼 งาน</span>
+        <span class="tag" data-tag="family">👨‍👩‍👧 ครอบครัว</span>
+        <span class="tag" data-tag="health">💪 สุขภาพ</span>
+        <span class="tag" data-tag="love">❤️ ความรัก</span>
+        <span class="tag" data-tag="money">💰 การเงิน</span>
+        <span class="tag" data-tag="learning">📚 เรียนรู้</span>
+        <span class="tag" data-tag="spirit">🧘 จิตใจ</span>
+        <span class="tag" data-tag="fun">🎮 สนุก</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✨ สิ่งที่ขอบคุณวันนี้</div>
+      <textarea id="entry-gratitude" placeholder="3 สิ่งที่ทำให้เรารู้สึกขอบคุณ..." rows="3"></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="save-entry">💾 บันทึกวันนี้</button>
+  </div>
+
+  <!-- Calendar Section -->
+  <div class="section" id="section-calendar">
+    <div class="card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" id="cal-prev">◀</button>
+        <span id="cal-month-label"></span>
+        <button class="cal-nav-btn" id="cal-next">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div id="cal-entry-detail"></div>
+  </div>
+
+  <!-- Goals Section -->
+  <div class="section" id="section-goals">
+    <div class="card">
+      <div class="card-title">🎯 เป้าหมายชีวิต</div>
+      <div id="goals-list"></div>
+      <button class="btn btn-secondary btn-full" id="add-goal" style="margin-top:10px">+ เพิ่มเป้าหมาย</button>
+    </div>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="section" id="section-stats">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">บันทึกทั้งหมด</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-streak">0</div>
+        <div class="stat-label">วันติดต่อกัน</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-this-month">0</div>
+        <div class="stat-label">เดือนนี้</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-top-mood">-</div>
+        <div class="stat-label">อารมณ์บ่อยสุด</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 อารมณ์ 7 วันล่าสุด</div>
+      <div class="mood-chart" id="mood-chart"></div>
+      <div style="height:20px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 สถิติอารมณ์ทั้งหมด</div>
+      <div id="mood-stats"></div>
+    </div>
+  </div>
+
+  <!-- Entries Section -->
+  <div class="section" id="section-entries">
+    <div class="card">
+      <div class="card-title">📋 บันทึกทั้งหมด</div>
+      <div id="entries-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙️ จัดการข้อมูล</div>
+      <button class="btn btn-secondary btn-full" id="export-data" style="margin-bottom:8px">📤 Export ข้อมูล</button>
+      <button class="btn btn-secondary btn-full" id="import-data">📥 Import ข้อมูล</button>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+    </div>
+  </div>
+
+  <!-- Goal Modal -->
+  <div class="modal-overlay" id="goal-modal">
+    <div class="modal">
+      <div class="modal-title">🎯 เป้าหมายใหม่</div>
+      <label>ชื่อเป้าหมาย</label>
+      <input type="text" id="goal-title" placeholder="เช่น อ่านหนังสือ 50 เล่ม" style="margin-bottom:12px">
+      <label>เป้าหมาย (%)</label>
+      <input type="range" id="goal-progress" min="0" max="100" value="0" style="width:100%;margin-bottom:4px">
+      <div style="text-align:center;font-size:14px;color:var(--gold)" id="goal-progress-label">0%</div>
+      <label style="margin-top:12px">วันที่เป้าหมาย</label>
+      <input type="date" id="goal-target" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" style="flex:1" id="goal-cancel">ยกเลิก</button>
+        <button class="btn btn-primary" style="flex:1" id="goal-save">💾 บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Detail Modal -->
+  <div class="modal-overlay" id="entry-modal">
+    <div class="modal">
+      <div class="modal-title" id="entry-modal-title">📝 รายละเอียด</div>
+      <div id="entry-modal-content"></div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-danger" style="flex:1" id="entry-delete">🗑️ ลบ</button>
+        <button class="btn btn-secondary" style="flex:1" id="entry-close">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== Data Store =====
+    const MOODS = {
+      happy: { emoji: '😊', label: 'สุข', color: '#4ade80', value: 5 },
+      good: { emoji: '😌', label: 'ดี', color: '#60a5fa', value: 4 },
+      neutral: { emoji: '😐', label: 'เฉย', color: '#a78bfa', value: 3 },
+      sad: { emoji: '😢', label: 'เศร้า', color: '#f87171', value: 2 },
+      angry: { emoji: '😤', label: 'โกรธ', color: '#ef4444', value: 1 },
+      tired: { emoji: '😴', label: 'เหนื่อย', color: '#94a3b8', value: 2 },
+      excited: { emoji: '🤩', label: 'ตื่นเต้น', color: '#fbbf24', value: 5 },
+      anxious: { emoji: '😰', label: 'กังวล', color: '#f97316', value: 2 }
+    };
+
+    let entries = JSON.parse(localStorage.getItem('journal_entries') || '[]');
+    let goals = JSON.parse(localStorage.getItem('journal_goals') || '[]');
+    let selectedMood = null;
+    let selectedTags = [];
+    let currentCalMonth = new Date().getMonth();
+    let currentCalYear = new Date().getFullYear();
+    let editingGoalId = null;
+    let viewingEntryId = null;
+
+    // ===== Init =====
+    function init() {
+      document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+      setupNavigation();
+      setupMoodSelector();
+      setupTagSelector();
+      setupSaveEntry();
+      setupCalendar();
+      setupGoals();
+      setupExportImport();
+      renderCalendar();
+      renderGoals();
+      renderStats();
+      renderEntries();
+    }
+
+    // ===== Navigation =====
+    function setupNavigation() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('section-' + btn.dataset.section).classList.add('active');
+          if (btn.dataset.section === 'calendar') renderCalendar();
+          if (btn.dataset.section === 'stats') renderStats();
+          if (btn.dataset.section === 'entries') renderEntries();
+        });
+      });
+    }
+
+    // ===== Mood Selector =====
+    function setupMoodSelector() {
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedMood = btn.dataset.mood;
+        });
+      });
+    }
+
+    // ===== Tag Selector =====
+    function setupTagSelector() {
+      document.querySelectorAll('.tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          tag.classList.toggle('selected');
+          const t = tag.dataset.tag;
+          if (selectedTags.includes(t)) {
+            selectedTags = selectedTags.filter(x => x !== t);
+          } else {
+            selectedTags.push(t);
+          }
+        });
+      });
+    }
+
+    // ===== Save Entry =====
+    function setupSaveEntry() {
+      document.getElementById('save-entry').addEventListener('click', () => {
+        const date = document.getElementById('entry-date').value;
+        const content = document.getElementById('entry-content').value.trim();
+        const gratitude = document.getElementById('entry-gratitude').value.trim();
+
+        if (!date) { showToast('กรุณาเลือกวันที่', 'error'); return; }
+        if (!selectedMood) { showToast('กรุณาเลือกอารมณ์', 'error'); return; }
+        if (!content) { showToast('กรุณาเขียนบันทึก', 'error'); return; }
+
+        // Check if entry for this date exists
+        const existingIdx = entries.findIndex(e => e.date === date);
+        const entry = {
+          id: existingIdx >= 0 ? entries[existingIdx].id : Date.now().toString(),
+          date,
+          mood: selectedMood,
+          content,
+          gratitude,
+          tags: [...selectedTags],
+          updatedAt: new Date().toISOString()
+        };
+
+        if (existingIdx >= 0) {
+          entries[existingIdx] = entry;
+          showToast('✏️ อัพเดทบันทึกแล้ว!');
+        } else {
+          entries.unshift(entry);
+          showToast('💾 บันทึกสำเร็จ!');
+        }
+
+        saveData();
+        resetForm();
+        renderStats();
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('entry-content').value = '';
+      document.getElementById('entry-gratitude').value = '';
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+      document.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+      selectedMood = null;
+      selectedTags = [];
+    }
+
+    // ===== Calendar =====
+    function setupCalendar() {
+      document.getElementById('cal-prev').addEventListener('click', () => {
+        currentCalMonth--;
+        if (currentCalMonth < 0) { currentCalMonth = 11; currentCalYear--; }
+        renderCalendar();
+      });
+      document.getElementById('cal-next').addEventListener('click', () => {
+        currentCalMonth++;
+        if (currentCalMonth > 11) { currentCalMonth = 0; currentCalYear++; }
+        renderCalendar();
+      });
+    }
+
+    function renderCalendar() {
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      document.getElementById('cal-month-label').textContent = months[currentCalMonth] + ' ' + (currentCalYear + 543);
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Headers
+      ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].forEach(d => {
+        grid.innerHTML += `<div class="cal-header">${d}</div>`;
+      });
+
+      // Days
+      const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
+      const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+      const today = new Date();
+
+      // Empty cells
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += '<div class="cal-day" style="opacity:.3"></div>';
+      }
+
+      // Day cells
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const entry = entries.find(e => e.date === dateStr);
+        const isToday = today.getDate() === d && today.getMonth() === currentCalMonth && today.getFullYear() === currentCalYear;
+
+        let classes = 'cal-day';
+        if (entry) classes += ' has-entry';
+        if (isToday) classes += ' today';
+
+        const moodDot = entry ? MOODS[entry.mood]?.emoji || '' : '';
+        grid.innerHTML += `<div class="${classes}" data-date="${dateStr}" onclick="viewEntryByDate('${dateStr}')">${d}<span class="mood-dot">${moodDot}</span></div>`;
+      }
+    }
+
+    window.viewEntryByDate = function(dateStr) {
+      const entry = entries.find(e => e.date === dateStr);
+      if (entry) {
+        viewEntry(entry.id);
+      } else {
+        // Navigate to write section with this date
+        document.getElementById('entry-date').value = dateStr;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelector('[data-section="write"]').classList.add('active');
+        document.getElementById('section-write').classList.add('active');
+        showToast('📝 ยังไม่มีบันทึกวันนี้ — เขียนเลย!');
+      }
+    };
+
+    // ===== Goals =====
+    function setupGoals() {
+      document.getElementById('add-goal').addEventListener('click', () => {
+        editingGoalId = null;
+        document.getElementById('goal-title').value = '';
+        document.getElementById('goal-progress').value = 0;
+        document.getElementById('goal-progress-label').textContent = '0%';
+        document.getElementById('goal-target').value = '';
+        document.getElementById('goal-modal').classList.add('active');
+      });
+
+      document.getElementById('goal-progress').addEventListener('input', (e) => {
+        document.getElementById('goal-progress-label').textContent = e.target.value + '%';
+      });
+
+      document.getElementById('goal-cancel').addEventListener('click', () => {
+        document.getElementById('goal-modal').classList.remove('active');
+      });
+
+      document.getElementById('goal-save').addEventListener('click', () => {
+        const title = document.getElementById('goal-title').value.trim();
+        const progress = parseInt(document.getElementById('goal-progress').value);
+        const target = document.getElementById('goal-target').value;
+
+        if (!title) { showToast('กรุณาใส่ชื่อเป้าหมาย', 'error'); return; }
+
+        if (editingGoalId) {
+          const idx = goals.findIndex(g => g.id === editingGoalId);
+          if (idx >= 0) {
+            goals[idx] = { ...goals[idx], title, progress, target };
+          }
+        } else {
+          goals.push({ id: Date.now().toString(), title, progress, target, createdAt: new Date().toISOString() });
+        }
+
+        saveData();
+        renderGoals();
+        document.getElementById('goal-modal').classList.remove('active');
+        showToast(editingGoalId ? '✏️ อัพเดทเป้าหมายแล้ว!' : '🎯 เพิ่มเป้าหมายแล้ว!');
+      });
+    }
+
+    function renderGoals() {
+      const list = document.getElementById('goals-list');
+      if (goals.length === 0) {
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">ยังไม่มีเป้าหมาย<br>เพิ่มเป้าหมายแรกเลย!</div></div>';
+        return;
+      }
+
+      list.innerHTML = goals.map(g => {
+        const daysLeft = g.target ? Math.ceil((new Date(g.target) - new Date()) / 86400000) : null;
+        const targetText = daysLeft !== null ? (daysLeft > 0 ? `เหลืออีก ${daysLeft} วัน` : 'เลยกำหนดแล้ว') : '';
+
+        return `<div class="goal-card" onclick="editGoal('${g.id}')">
+          <div class="goal-header">
+            <span class="goal-title">${escapeHtml(g.title)}</span>
+            <span class="goal-percent">${g.progress}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${g.progress}%"></div></div>
+          ${targetText ? `<div class="goal-target">📅 ${targetText}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    window.editGoal = function(id) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+      editingGoalId = id;
+      document.getElementById('goal-title').value = goal.title;
+      document.getElementById('goal-progress').value = goal.progress;
+      document.getElementById('goal-progress-label').textContent = goal.progress + '%';
+      document.getElementById('goal-target').value = goal.target || '';
+      document.getElementById('goal-modal').classList.add('active');
+    };
+
+    // ===== Stats =====
+    function renderStats() {
+      document.getElementById('stat-total').textContent = entries.length;
+
+      // Streak
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const dateStr = d.toISOString().split('T')[0];
+        if (entries.find(e => e.date === dateStr)) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+      }
+      document.getElementById('stat-streak').textContent = streak;
+
+      // This month
+      const thisMonth = entries.filter(e => {
+        const d = new Date(e.date);
+        return d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear();
+      }).length;
+      document.getElementById('stat-this-month').textContent = thisMonth;
+
+      // Top mood
+      const moodCounts = {};
+      entries.forEach(e => { moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1; });
+      const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('stat-top-mood').textContent = topMood ? MOODS[topMood[0]]?.emoji || '-' : '-';
+
+      // Mood chart (last 7 days)
+      renderMoodChart();
+
+      // Mood stats
+      renderMoodStats();
+    }
+
+    function renderMoodChart() {
+      const chart = document.getElementById('mood-chart');
+      const today = new Date();
+      let html = '';
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const dateStr = d.toISOString().split('T')[0];
+        const entry = entries.find(e => e.date === dateStr);
+        const mood = entry ? MOODS[entry.mood] : null;
+        const height = mood ? (mood.value / 5 * 100) : 0;
+        const dayNames = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+
+        html += `<div class="mood-bar" style="height:${height}%;background:${mood?.color || 'var(--surface)'}">
+          <span class="mood-bar-label">${dayNames[d.getDay()]}</span>
+        </div>`;
+      }
+
+      chart.innerHTML = html;
+    }
+
+    function renderMoodStats() {
+      const container = document.getElementById('mood-stats');
+      const moodCounts = {};
+      entries.forEach(e => { moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1; });
+
+      const sorted = Object.entries(moodCounts).sort((a, b) => b[1] - a[1]);
+      if (sorted.length === 0) {
+        container.innerHTML = '<div style="text-align:center;color:var(--text2);font-size:13px;padding:20px">ยังไม่มีข้อมูล</div>';
+        return;
+      }
+
+      const max = sorted[0][1];
+      container.innerHTML = sorted.map(([mood, count]) => {
+        const m = MOODS[mood];
+        const pct = Math.round(count / entries.length * 100);
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="font-size:20px;width:30px;text-align:center">${m?.emoji || '?'}</span>
+          <span style="font-size:12px;width:40px;color:var(--text2)">${m?.label || mood}</span>
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${m?.color || 'var(--purple)'};border-radius:4px"></div>
+          </div>
+          <span style="font-size:12px;color:var(--text2);width:50px;text-align:right">${count} (${pct}%)</span>
+        </div>`;
+      }).join('');
+    }
+
+    // ===== Entries List =====
+    function renderEntries() {
+      const list = document.getElementById('entries-list');
+      if (entries.length === 0) {
+        list.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">ยังไม่มีบันทึก<br>เริ่มเขียนวันนี้เลย!</div></div>';
+        return;
+      }
+
+      list.innerHTML = entries.slice(0, 50).map(e => {
+        const m = MOODS[e.mood];
+        const date = new Date(e.date);
+        const dateStr = date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        return `<div class="entry-item" onclick="viewEntry('${e.id}')">
+          <div class="entry-header">
+            <span class="entry-date">${dateStr}</span>
+            <span class="entry-mood">${m?.emoji || '?'}</span>
+          </div>
+          <div class="entry-preview">${escapeHtml(e.content)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    window.viewEntry = function(id) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+      viewingEntryId = id;
+
+      const m = MOODS[entry.mood];
+      const date = new Date(entry.date);
+      const dateStr = date.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      document.getElementById('entry-modal-title').textContent = `${m?.emoji || ''} ${dateStr}`;
+      document.getElementById('entry-modal-content').innerHTML = `
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:4px">อารมณ์</div>
+          <div style="font-size:16px">${m?.emoji || ''} ${m?.label || ''}</div>
+        </div>
+        ${entry.tags?.length ? `<div style="margin-bottom:12px"><div class="tag-list">${entry.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>` : ''}
+        <div style="margin-bottom:12px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:4px">บันทึก</div>
+          <div style="font-size:14px;line-height:1.8;white-space:pre-wrap">${escapeHtml(entry.content)}</div>
+        </div>
+        ${entry.gratitude ? `<div><div style="font-size:12px;color:var(--text2);margin-bottom:4px">✨ สิ่งที่ขอบคุณ</div><div style="font-size:14px;line-height:1.8;white-space:pre-wrap">${escapeHtml(entry.gratitude)}</div></div>` : ''}
+      `;
+
+      document.getElementById('entry-modal').classList.add('active');
+    };
+
+    document.getElementById('entry-delete').addEventListener('click', () => {
+      if (!viewingEntryId) return;
+      if (!confirm('ลบบันทึกนี้?')) return;
+      entries = entries.filter(e => e.id !== viewingEntryId);
+      saveData();
+      renderCalendar();
+      renderStats();
+      renderEntries();
+      document.getElementById('entry-modal').classList.remove('active');
+      showToast('🗑️ ลบบันทึกแล้ว');
+    });
+
+    document.getElementById('entry-close').addEventListener('click', () => {
+      document.getElementById('entry-modal').classList.remove('active');
+    });
+
+    // ===== Export / Import =====
+    function setupExportImport() {
+      document.getElementById('export-data').addEventListener('click', () => {
+        const data = { entries, goals, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `journal-backup-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('📤 Export สำเร็จ!');
+      });
+
+      document.getElementById('import-data').addEventListener('click', () => {
+        document.getElementById('import-file').click();
+      });
+
+      document.getElementById('import-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.entries) {
+              entries = data.entries;
+              localStorage.setItem('journal_entries', JSON.stringify(entries));
+            }
+            if (data.goals) {
+              goals = data.goals;
+              localStorage.setItem('journal_goals', JSON.stringify(goals));
+            }
+            renderCalendar();
+            renderGoals();
+            renderStats();
+            renderEntries();
+            showToast('📥 Import สำเร็จ!');
+          } catch (err) {
+            showToast('❌ ไฟล์ไม่ถูกต้อง', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // ===== Helpers =====
+    function saveData() {
+      localStorage.setItem('journal_entries', JSON.stringify(entries));
+      localStorage.setItem('journal_goals', JSON.stringify(goals));
+    }
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.background = type === 'error' ? 'var(--red)' : 'var(--green)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ===== Start =====
+    init();
+
+    // ===== Service Worker =====
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
